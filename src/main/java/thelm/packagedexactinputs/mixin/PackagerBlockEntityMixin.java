@@ -18,6 +18,7 @@ import thelm.packagedauto.block.entity.BaseBlockEntity;
 import thelm.packagedauto.block.entity.PackagerBlockEntity;
 import thelm.packagedauto.block.entity.PackagerExtensionBlockEntity;
 import thelm.packagedexactinputs.util.ExactInputs;
+import thelm.packagedexactinputs.util.UseOtherItems;
 
 /** Covers the Packager and the Packager Extension: both share the same slot layout and logic. */
 @Mixin(value = {PackagerBlockEntity.class, PackagerExtensionBlockEntity.class}, remap = false)
@@ -43,7 +44,7 @@ public abstract class PackagerBlockEntityMixin {
 		BaseBlockEntity self = (BaseBlockEntity)(Object)this;
 		List<ItemStack> before = pei$before;
 		pei$before = null;
-		if(before == null || currentPattern == null) {
+		if(before == null || currentPattern == null || !UseOtherItems.get(currentPattern.getRecipeInfo())) {
 			return;
 		}
 		ItemStack output = self.getItemHandler().getStackInSlot(9);
@@ -60,11 +61,11 @@ public abstract class PackagerBlockEntityMixin {
 
 	/**
 	 * Packages that carry different real items must not merge into one stack,
-	 * so only start a new package when the output slot is empty.
+	 * so with "use other items" on, only start a new package when the output slot is empty.
 	 */
 	@Inject(method = "canStart", at = @At("RETURN"), cancellable = true)
 	private void pei$noStacking(CallbackInfoReturnable<Boolean> cir) {
-		if(cir.getReturnValueZ()) {
+		if(cir.getReturnValueZ() && currentPattern != null && UseOtherItems.get(currentPattern.getRecipeInfo())) {
 			BaseBlockEntity self = (BaseBlockEntity)(Object)this;
 			if(!self.getItemHandler().getStackInSlot(9).isEmpty()) {
 				cir.setReturnValue(false);

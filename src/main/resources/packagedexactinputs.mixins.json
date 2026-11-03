@@ -9,9 +9,15 @@
 		"PackageTrackerMixin",
 		"UnpackagerBlockEntityMixin",
 		"TableCrafterMixin",
-		"CombinationCrafterMixin"
+		"CombinationCrafterMixin",
+		"MiscHelperMixin",
+		"EncoderPatternItemHandlerMixin",
+		"EncoderBlockEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
-	}
+	},
+	"client": [
+		"EncoderScreenMixin"
+	]
 }
