@@ -12,7 +12,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          # Gradle (loom plugin) needs 21 to run; the project compiles with a 17 toolchain.
+          java-version: |
+            17
+            21
 
       - uses: gradle/actions/setup-gradle@v4
 
