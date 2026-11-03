@@ -51,7 +51,7 @@ public abstract class TableCrafterMixin {
 	}
 
 	@WrapOperation(method = "acceptPackage(Lthelm/packagedauto/api/IPackageRecipeInfo;Ljava/util/List;Lnet/minecraft/core/Direction;)Z",
-			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Container;getItem(I)Lnet/minecraft/world/item/ItemStack;"), remap = false)
+			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Container;getItem(I)Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack pei$substitute(Container container, int slot, Operation<ItemStack> original) {
 		ItemStack stack = original.call(container, slot);
 		if(pei$slots != null && slot < pei$slots.size() && !stack.isEmpty()) {
