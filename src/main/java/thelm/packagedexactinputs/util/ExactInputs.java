@@ -8,6 +8,10 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import thelm.packagedauto.api.IPackageRecipeInfo;
+import thelm.packagedexcrafting.recipe.IEnderPackageRecipeInfo;
+import thelm.packagedexcrafting.recipe.IFluxPackageRecipeInfo;
+import thelm.packagedexcrafting.recipe.ITablePackageRecipeInfo;
 
 /**
  * Helpers for carrying the real items consumed by a Packager inside the package item,
@@ -118,6 +122,29 @@ public class ExactInputs {
 			result.add(takeOne(pool, pattern.getItem(i)));
 		}
 		return result;
+	}
+
+	/** Real-item slots for any PackagedExCrafting-style recipe that has a matrix, or null if it has none. */
+	public static List<ItemStack> fillMatrix(IPackageRecipeInfo recipeInfo, List<ItemStack> actual) {
+		Container matrix = null;
+		if(recipeInfo instanceof ITablePackageRecipeInfo r) {
+			matrix = r.getMatrix();
+		}
+		else if(recipeInfo instanceof IEnderPackageRecipeInfo r) {
+			matrix = r.getMatrix();
+		}
+		else if(recipeInfo instanceof IFluxPackageRecipeInfo r) {
+			matrix = r.getMatrix();
+		}
+		return matrix == null ? null : fillSlots(matrix, actual);
+	}
+
+	/** The real item for a matrix slot, or the pattern's own item when there is nothing to substitute. */
+	public static ItemStack slotOr(List<ItemStack> slots, int slot, ItemStack patternStack) {
+		if(slots != null && slot < slots.size() && !patternStack.isEmpty()) {
+			return slots.get(slot);
+		}
+		return patternStack;
 	}
 
 	public static List<ItemStack> fillList(List<ItemStack> pattern, List<ItemStack> actual) {

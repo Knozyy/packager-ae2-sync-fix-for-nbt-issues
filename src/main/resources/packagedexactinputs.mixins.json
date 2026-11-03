@@ -12,7 +12,8 @@
 		"CombinationCrafterMixin",
 		"MiscHelperMixin",
 		"EncoderPatternItemHandlerMixin",
-		"EncoderBlockEntityMixin"
+		"EncoderBlockEntityMixin",
+		"ExpandedCrafterMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -17,9 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import thelm.packagedauto.api.IPackageRecipeInfo;
 import thelm.packagedexactinputs.util.ExactInputs;
 import thelm.packagedexcrafting.block.entity.*;
-import thelm.packagedexcrafting.recipe.IEnderPackageRecipeInfo;
-import thelm.packagedexcrafting.recipe.IFluxPackageRecipeInfo;
-import thelm.packagedexcrafting.recipe.ITablePackageRecipeInfo;
 
 /**
  * Fills the crafter's matrix from the real items instead of the pattern's copies.
@@ -37,27 +34,13 @@ public abstract class TableCrafterMixin {
 	@Inject(method = "acceptPackage(Lthelm/packagedauto/api/IPackageRecipeInfo;Ljava/util/List;Lnet/minecraft/core/Direction;)Z",
 			at = @At("HEAD"), remap = false)
 	private void pei$prepare(IPackageRecipeInfo recipeInfo, List<ItemStack> stacks, Direction direction, CallbackInfoReturnable<Boolean> cir) {
-		Container matrix = null;
-		if(recipeInfo instanceof ITablePackageRecipeInfo r) {
-			matrix = r.getMatrix();
-		}
-		else if(recipeInfo instanceof IEnderPackageRecipeInfo r) {
-			matrix = r.getMatrix();
-		}
-		else if(recipeInfo instanceof IFluxPackageRecipeInfo r) {
-			matrix = r.getMatrix();
-		}
-		pei$slots = matrix == null ? null : ExactInputs.fillSlots(matrix, stacks);
+		pei$slots = ExactInputs.fillMatrix(recipeInfo, stacks);
 	}
 
 	@WrapOperation(method = "acceptPackage(Lthelm/packagedauto/api/IPackageRecipeInfo;Ljava/util/List;Lnet/minecraft/core/Direction;)Z",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/world/Container;getItem(I)Lnet/minecraft/world/item/ItemStack;"))
 	private ItemStack pei$substitute(Container container, int slot, Operation<ItemStack> original) {
-		ItemStack stack = original.call(container, slot);
-		if(pei$slots != null && slot < pei$slots.size() && !stack.isEmpty()) {
-			return pei$slots.get(slot);
-		}
-		return stack;
+		return ExactInputs.slotOr(pei$slots, slot, original.call(container, slot));
 	}
 
 	@Inject(method = "acceptPackage(Lthelm/packagedauto/api/IPackageRecipeInfo;Ljava/util/List;Lnet/minecraft/core/Direction;)Z",
