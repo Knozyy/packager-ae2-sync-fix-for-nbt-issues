@@ -24,6 +24,7 @@ jobs:
         run: |
           git clone --depth 1 --branch 1.20 https://github.com/TheLMiffy1111/PackagedExCrafting.git ../PackagedExCrafting
           (cd ../PackagedExCrafting && bash gradlew remapJar --no-daemon)
+          mkdir -p libs
           cp ../PackagedExCrafting/build/libs/PackagedExCrafting-1.20.1-*[0-9].jar libs/
 
       - name: Build addon
