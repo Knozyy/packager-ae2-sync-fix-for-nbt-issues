@@ -1,0 +1,97 @@
+plugins {
+	id "com.crystaelix.loom" version "1.17-SNAPSHOT"
+	id "eclipse"
+	id "idea"
+	id "com.crystaelix.blossom" version "1.3.2"
+}
+
+repositories {
+	mavenCentral()
+	exclusiveContent {
+		forRepository { maven { url = "https://maven.parchmentmc.net/" } }
+		filter { includeGroup "org.parchmentmc.data" }
+	}
+	exclusiveContent {
+		forRepository { maven { url = "https://maven.crystaelix.com/releases/" } }
+		filter { includeGroup "thelm.packagedauto" }
+	}
+	exclusiveContent {
+		forRepository { maven { url = "https://cursemaven.com/" } }
+		filter { includeGroup "curse.maven" }
+	}
+	exclusiveContent {
+		forRepository { maven { url = "https://modmaven.dev/" } }
+		filter { includeGroup "appeng" }
+	}
+}
+
+def mcVersion = "1.20.1"
+def modName = "PackagedExactInputs"
+
+group = "thelm.packagedexactinputs"
+version = "1.0.0"
+base.archivesName = "${modName}-${mcVersion}"
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+		vendor = JvmVendorSpec.AZUL
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = "UTF-8"
+}
+
+loom {
+	silentMojangMappingsLicense()
+	mixin {
+		defaultRefmapName = "packagedexactinputs.refmap.json"
+	}
+	runs {
+		configureEach { property "forge.logging.console.level", "debug" }
+		client
+		server
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:1.20.1"
+	mappings loom.layered {
+		officialMojangMappings()
+		parchment "org.parchmentmc.data:parchment-1.20.1:2023.09.03@zip"
+	}
+	forge "net.minecraftforge:forge:1.20.1-47.4.23"
+
+	// Versions match the reference PackagedExCrafting 1.20 build.
+	// TODO: change these to the exact versions installed in Project Infinity.
+	modImplementation "thelm.packagedauto:PackagedAuto-1.20.1:3.4.15.46"
+	modImplementation "curse.maven:cucumber-272335:7180783"
+	modImplementation "curse.maven:extended-crafting-268387:7713530"
+	// PackagedExCrafting is built from source into libs/ (see .github/workflows/build.yml).
+	// TODO: swap for the exact jar version installed in Project Infinity.
+	modImplementation fileTree(dir: "libs", include: "PackagedExCrafting-*.jar")
+	modImplementation "appeng:appliedenergistics2-forge:15.4.10"
+
+	annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
+	implementation "io.github.llamalad7:mixinextras-forge:0.5.0"
+	annotationProcessor "io.github.llamalad7:mixinextras-common:0.5.0"
+}
+
+def replacements = ["0@VERSION@": version]
+blossom { replaceToken(replacements) }
+
+processResources {
+	inputs.properties(replacements)
+	filesMatching(["META-INF/mods.toml"]) {
+		filter { it.replace(replacements) }
+	}
+}
+
+jar {
+	manifest.attributes(
+		"MixinConfigs": "packagedexactinputs.mixins.json",
+		"Implementation-Title": modName,
+		"Implementation-Version": version
+	)
+}

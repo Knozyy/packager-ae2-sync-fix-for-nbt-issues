@@ -1,0 +1,32 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The addon compiles against PackagedExCrafting, so build the 1.20 branch first.
+      - name: Build PackagedExCrafting (1.20)
+        run: |
+          git clone --depth 1 --branch 1.20 https://github.com/TheLMiffy1111/PackagedExCrafting.git ../PackagedExCrafting
+          (cd ../PackagedExCrafting && bash gradlew remapJar --no-daemon)
+          cp ../PackagedExCrafting/build/libs/PackagedExCrafting-1.20.1-*[0-9].jar libs/
+
+      - name: Build addon
+        run: bash gradlew build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PackagedExactInputs
+          path: build/libs/*.jar

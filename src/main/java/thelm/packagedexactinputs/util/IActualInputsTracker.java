@@ -1,0 +1,16 @@
+package thelm.packagedexactinputs.util;
+
+import java.util.List;
+
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import net.minecraft.world.item.ItemStack;
+
+/** Implemented onto the Unpackager's PackageTracker by a mixin. */
+public interface IActualInputsTracker {
+
+	/** Real items carried by each received package, keyed by package index. */
+	Int2ObjectMap<List<ItemStack>> pei$getActual();
+
+	/** All real items in package-index order, or null if any received package did not carry them. */
+	List<ItemStack> pei$collect();
+}

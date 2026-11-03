@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "thelm.packagedexactinputs.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"refmap": "packagedexactinputs.refmap.json",
+	"mixins": [
+		"PackagerBlockEntityMixin",
+		"PackageTrackerMixin",
+		"UnpackagerBlockEntityMixin",
+		"TableCrafterMixin",
+		"CombinationCrafterMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
