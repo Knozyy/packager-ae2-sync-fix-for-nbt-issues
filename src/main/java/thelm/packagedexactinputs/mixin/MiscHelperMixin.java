@@ -26,6 +26,19 @@ public abstract class MiscHelperMixin {
 		}
 	}
 
+	/**
+	 * load() rebuilds the recipe's patterns, and each pattern snapshots the recipe into its package
+	 * item. The flag must be on before that, or AE2 decodes those packages into recipes without it.
+	 */
+	@WrapOperation(method = "loadRecipe", at = @At(value = "INVOKE",
+			target = "Lthelm/packagedauto/api/IPackageRecipeInfo;load(Lnet/minecraft/nbt/CompoundTag;)V"))
+	private void pei$flagBeforeLoad(IPackageRecipeInfo recipe, CompoundTag nbt, Operation<Void> original) {
+		if(nbt.getBoolean(UseOtherItems.KEY)) {
+			UseOtherItems.set(recipe, true);
+		}
+		original.call(recipe, nbt);
+	}
+
 	@Inject(method = "loadRecipe", at = @At("RETURN"))
 	private void pei$loadFlag(CompoundTag nbt, CallbackInfoReturnable<IPackageRecipeInfo> cir) {
 		IPackageRecipeInfo recipe = cir.getReturnValue();
