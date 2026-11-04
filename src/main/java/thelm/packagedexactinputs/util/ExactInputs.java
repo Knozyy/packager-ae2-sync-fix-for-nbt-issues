@@ -5,6 +5,7 @@ import java.util.List;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,18 @@ public class ExactInputs {
 	public static final String TAG = "ActualInputs";
 
 	private ExactInputs() {}
+
+	/**
+	 * Loose match used when "use other items" is on: same item, and every tag the pattern stack
+	 * has must also be on the offered stack (extra tags such as Hover:0b are allowed).
+	 * A pattern stack without NBT accepts any NBT.
+	 */
+	public static boolean matches(ItemStack required, ItemStack offered) {
+		if(required.isEmpty() || offered.isEmpty() || !offered.is(required.getItem())) {
+			return false;
+		}
+		return !required.hasTag() || NbtUtils.compareNbt(required.getTag(), offered.getTag(), true);
+	}
 
 	public static boolean has(ItemStack pkg) {
 		return pkg.hasTag() && pkg.getTag().contains(TAG, Tag.TAG_LIST);
@@ -92,10 +105,7 @@ public class ExactInputs {
 				if(need <= 0) {
 					break;
 				}
-				if(stack.isEmpty() || !stack.is(required.getItem())) {
-					continue;
-				}
-				if(required.hasTag() && !ItemStack.isSameItemSameTags(required, stack)) {
+				if(!matches(required, stack)) {
 					continue;
 				}
 				int take = Math.min(need, stack.getCount());
@@ -159,6 +169,42 @@ public class ExactInputs {
 		return result;
 	}
 
+	/**
+	 * One stack per wanted stack, same order and size: the real stack for each entry when the pool
+	 * holds enough of a matching one (exact NBT first), otherwise a copy of the wanted stack.
+	 */
+	public static List<ItemStack> align(List<ItemStack> wanted, List<ItemStack> actual) {
+		List<ItemStack> pool = new ArrayList<>();
+		for(ItemStack stack : actual) {
+			pool.add(stack.copy());
+		}
+		List<ItemStack> result = new ArrayList<>();
+		for(ItemStack w : wanted) {
+			result.add(take(pool, w));
+		}
+		return result;
+	}
+
+	private static ItemStack take(List<ItemStack> pool, ItemStack wanted) {
+		if(wanted.isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		int need = wanted.getCount();
+		ItemStack fallback = null;
+		for(ItemStack stack : pool) {
+			if(stack.getCount() < need || !matches(wanted, stack)) {
+				continue;
+			}
+			if(ItemStack.isSameItemSameTags(wanted, stack)) {
+				return stack.split(need);
+			}
+			if(fallback == null) {
+				fallback = stack;
+			}
+		}
+		return fallback != null ? fallback.split(need) : wanted.copy();
+	}
+
 	public static ItemStack takeOne(List<ItemStack> pool, ItemStack wanted) {
 		if(wanted.isEmpty()) {
 			return ItemStack.EMPTY;
@@ -171,9 +217,8 @@ public class ExactInputs {
 			if(ItemStack.isSameItemSameTags(wanted, stack)) {
 				return stack.split(1);
 			}
-			// A pattern with NBT is matched strictly by the Packager, so only
-			// accept a different-NBT stack when the pattern itself has none.
-			if(fallback == null && !wanted.hasTag()) {
+			// Otherwise accept a stack that carries at least the pattern's NBT.
+			if(fallback == null && matches(wanted, stack)) {
 				fallback = stack;
 			}
 		}

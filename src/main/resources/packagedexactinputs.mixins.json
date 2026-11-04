@@ -4,6 +4,7 @@
 	"package": "thelm.packagedexactinputs.mixin",
 	"compatibilityLevel": "JAVA_17",
 	"refmap": "packagedexactinputs.refmap.json",
+	"plugin": "thelm.packagedexactinputs.MixinPlugin",
 	"mixins": [
 		"PackagerBlockEntityMixin",
 		"PackageTrackerMixin",
@@ -13,7 +14,12 @@
 		"MiscHelperMixin",
 		"EncoderPatternItemHandlerMixin",
 		"EncoderBlockEntityMixin",
-		"ExpandedCrafterMixin"
+		"ExpandedCrafterMixin",
+		"PackagerIngredientMixin",
+		"appeng.SimpleInputMixin",
+		"appeng.AEPackagerMixin",
+		"appeng.AEUnpackagerMixin",
+		"appeng.AEPackagingProviderMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

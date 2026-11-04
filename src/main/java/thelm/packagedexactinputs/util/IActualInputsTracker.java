@@ -11,6 +11,6 @@ public interface IActualInputsTracker {
 	/** Real items carried by each received package, keyed by package index. */
 	Int2ObjectMap<List<ItemStack>> pei$getActual();
 
-	/** All real items in package-index order, or null if any received package did not carry them. */
+	/** All real items in package-index order (pattern copies for packages without them), or null if no package carried any. */
 	List<ItemStack> pei$collect();
 }

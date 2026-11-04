@@ -41,11 +41,15 @@ public abstract class PackageTrackerMixin implements IActualInputsTracker {
 		if(self.recipe == null || self.amount <= 0) {
 			return null;
 		}
+		if(pei$actual.isEmpty()) {
+			return null;
+		}
+		// Packages that did not carry their real items use the pattern's copies.
 		List<ItemStack> result = new ArrayList<>();
 		for(int i = 0; i < self.amount; ++i) {
 			List<ItemStack> part = pei$actual.get(i);
 			if(part == null) {
-				return null;
+				part = self.recipe.getPatterns().get(i).getInputs();
 			}
 			for(ItemStack stack : part) {
 				result.add(stack.copy());

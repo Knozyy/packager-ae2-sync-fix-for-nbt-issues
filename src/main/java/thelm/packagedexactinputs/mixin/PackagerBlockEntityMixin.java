@@ -11,6 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import net.minecraft.world.item.ItemStack;
 import thelm.packagedauto.api.IPackageItem;
 import thelm.packagedauto.api.IPackagePattern;
@@ -18,9 +21,13 @@ import thelm.packagedauto.block.entity.BaseBlockEntity;
 import thelm.packagedauto.block.entity.PackagerBlockEntity;
 import thelm.packagedauto.block.entity.PackagerExtensionBlockEntity;
 import thelm.packagedexactinputs.util.ExactInputs;
+import thelm.packagedexactinputs.util.PendingInputs;
 import thelm.packagedexactinputs.util.UseOtherItems;
 
-/** Covers the Packager and the Packager Extension: both share the same slot layout and logic. */
+/**
+ * Covers the Packager and the Packager Extension (and their AE2 subclasses): both share the same
+ * slot layout and logic.
+ */
 @Mixin(value = {PackagerBlockEntity.class, PackagerExtensionBlockEntity.class}, remap = false)
 public abstract class PackagerBlockEntityMixin {
 
@@ -29,6 +36,22 @@ public abstract class PackagerBlockEntityMixin {
 
 	@Unique
 	private List<ItemStack> pei$before;
+
+	/**
+	 * Every place that matches the slots against a pattern reads that pattern's inputs first.
+	 * When its recipe has "use other items" on, make the matching that follows accept extra NBT.
+	 */
+	@WrapOperation(method = {"isInputValid", "getPattern", "finishProcess"}, at = @At(value = "INVOKE",
+			target = "Lthelm/packagedauto/api/IPackagePattern;getInputs()Ljava/util/List;"))
+	private List<ItemStack> pei$lenient(IPackagePattern pattern, Operation<List<ItemStack>> original) {
+		UseOtherItems.LENIENT.set(UseOtherItems.get(pattern.getRecipeInfo()));
+		return original.call(pattern);
+	}
+
+	@Inject(method = {"isInputValid", "getPattern", "finishProcess"}, at = @At("RETURN"))
+	private void pei$strict(CallbackInfo ci) {
+		UseOtherItems.LENIENT.set(false);
+	}
 
 	@Inject(method = "finishProcess", at = @At("HEAD"))
 	private void pei$snapshot(CallbackInfo ci) {
@@ -44,7 +67,18 @@ public abstract class PackagerBlockEntityMixin {
 		BaseBlockEntity self = (BaseBlockEntity)(Object)this;
 		List<ItemStack> before = pei$before;
 		pei$before = null;
-		if(before == null || currentPattern == null || !UseOtherItems.get(currentPattern.getRecipeInfo())) {
+		IPackagePattern pattern = currentPattern;
+		if(before == null || pattern == null || !UseOtherItems.get(pattern.getRecipeInfo())) {
+			return;
+		}
+		List<ItemStack> after = self.getItemHandler().getStacks().subList(0, 9);
+		List<ItemStack> consumed = ExactInputs.consumed(before, after, pattern.getInputs());
+		if(consumed.isEmpty()) {
+			return;
+		}
+		if(pei$isAE()) {
+			// The package goes into an AE2 network, which must see it with its plain NBT.
+			PendingInputs.push(pattern.getRecipeInfo(), pattern.getIndex(), consumed);
 			return;
 		}
 		ItemStack output = self.getItemHandler().getStackInSlot(9);
@@ -52,24 +86,27 @@ public abstract class PackagerBlockEntityMixin {
 		if(output.isEmpty() || output.getCount() != 1 || !(output.getItem() instanceof IPackageItem)) {
 			return;
 		}
-		List<ItemStack> after = self.getItemHandler().getStacks().subList(0, 9);
-		List<ItemStack> consumed = ExactInputs.consumed(before, after, currentPattern.getInputs());
-		if(!consumed.isEmpty()) {
-			ExactInputs.write(output, consumed);
-		}
+		ExactInputs.write(output, consumed);
 	}
 
 	/**
 	 * Packages that carry different real items must not merge into one stack,
 	 * so with "use other items" on, only start a new package when the output slot is empty.
+	 * AE2 packagers keep the real items aside instead, so their packages may stack.
 	 */
 	@Inject(method = "canStart", at = @At("RETURN"), cancellable = true)
 	private void pei$noStacking(CallbackInfoReturnable<Boolean> cir) {
-		if(cir.getReturnValueZ() && currentPattern != null && UseOtherItems.get(currentPattern.getRecipeInfo())) {
+		if(cir.getReturnValueZ() && currentPattern != null && UseOtherItems.get(currentPattern.getRecipeInfo()) && !pei$isAE()) {
 			BaseBlockEntity self = (BaseBlockEntity)(Object)this;
 			if(!self.getItemHandler().getStackInSlot(9).isEmpty()) {
 				cir.setReturnValue(false);
 			}
 		}
+	}
+
+	@Unique
+	private boolean pei$isAE() {
+		// By name, so this works without AE2 installed.
+		return getClass().getName().startsWith("thelm.packagedauto.integration.appeng.");
 	}
 }

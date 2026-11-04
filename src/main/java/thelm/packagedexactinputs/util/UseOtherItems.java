@@ -18,6 +18,12 @@ public final class UseOtherItems {
 	/** Flag handed from a loaded recipe to the encoder slot that is about to be filled with it. */
 	public static final ThreadLocal<Boolean> PENDING = new ThreadLocal<>();
 
+	/**
+	 * Set while a Packager matches its slots against a pattern whose recipe has the flag on, so
+	 * NBT-carrying pattern inputs accept items with extra NBT (see ExactInputs#matches).
+	 */
+	public static final ThreadLocal<Boolean> LENIENT = ThreadLocal.withInitial(()->false);
+
 	private static final Map<IPackageRecipeInfo, Boolean> FLAGS = new MapMaker().weakKeys().makeMap();
 
 	private UseOtherItems() {}
