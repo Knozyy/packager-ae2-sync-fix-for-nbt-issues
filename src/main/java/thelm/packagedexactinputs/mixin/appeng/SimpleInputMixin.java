@@ -13,8 +13,10 @@ import appeng.api.stacks.GenericStack;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.Level;
 import thelm.packagedauto.api.IPackageItem;
+import thelm.packagedauto.api.IPackageRecipeInfo;
 import thelm.packagedauto.integration.appeng.recipe.SimpleInput;
 import thelm.packagedexactinputs.util.Diagnostics;
+import thelm.packagedexactinputs.util.RecipeIngredients;
 
 /**
  * AE2 only lets a pattern input use a stored item whose key passes isValid, and PackagedAuto
@@ -28,6 +30,10 @@ public abstract class SimpleInputMixin {
 
 	@Shadow
 	@Final
+	private IPackageRecipeInfo recipe;
+
+	@Shadow
+	@Final
 	private GenericStack[] template;
 
 	@Inject(method = "isValid", at = @At("HEAD"), cancellable = true)
@@ -38,11 +44,23 @@ public abstract class SimpleInputMixin {
 		if(offered.getItem() != wanted.getItem() || wanted.getItem() instanceof IPackageItem) {
 			return;
 		}
-		boolean ok = wanted.getTag() == null || NbtUtils.compareNbt(wanted.getTag(), offered.getTag(), true);
-		if(!offered.equals(wanted)) {
-			Diagnostics.once("isValid {} for {}: pattern NBT {} / stored NBT {}",
-					ok ? "ACCEPTS" : "rejects", wanted.getId(), wanted.getTag(), offered.getTag());
+		if(offered.equals(wanted)) {
+			cir.setReturnValue(true);
+			return;
 		}
-		cir.setReturnValue(ok);
+		String why;
+		if(wanted.getTag() == null || NbtUtils.compareNbt(wanted.getTag(), offered.getTag(), true)) {
+			why = "has the pattern's NBT";
+		}
+		else if(RecipeIngredients.accepts(recipe, wanted.toStack(), offered.toStack())) {
+			why = "the recipe's ingredient takes it";
+		}
+		else {
+			why = null;
+		}
+		Diagnostics.once("isValid {} for {}: pattern NBT {} / stored NBT {}{}",
+				why != null ? "ACCEPTS" : "rejects", wanted.getId(), wanted.getTag(), offered.getTag(),
+				why != null ? " (" + why + ")" : "");
+		cir.setReturnValue(why != null);
 	}
 }
