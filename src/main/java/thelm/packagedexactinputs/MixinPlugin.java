@@ -18,7 +18,10 @@ public class MixinPlugin implements IMixinConfigPlugin {
 			return isLoaded("ae2");
 		}
 		if(mixinClassName.contains(".mixin.aeallpattern.")) {
-			return isLoaded("ae2") && isLoaded("aeallpattern");
+			boolean apply = isLoaded("ae2") && isLoaded("aeallpattern");
+			org.slf4j.LoggerFactory.getLogger("PackagedExactInputs").info("[PackagedExactInputs] {} -> {}: {}",
+					mixinClassName, targetClassName, apply ? "applying" : "skipped (aeallpattern not installed)");
+			return apply;
 		}
 		return true;
 	}

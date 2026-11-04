@@ -12,22 +12,19 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.Level;
-import thelm.packagedauto.api.IPackageRecipeInfo;
+import thelm.packagedauto.api.IPackageItem;
 import thelm.packagedauto.integration.appeng.recipe.SimpleInput;
-import thelm.packagedexactinputs.util.UseOtherItems;
+import thelm.packagedexactinputs.util.Diagnostics;
 
 /**
  * AE2 only lets a pattern input use a stored item whose key passes isValid, and PackagedAuto
  * demands the exact NBT there. That is why crafting plans said "Missing" for a jetpack with an
- * extra Hover tag or a factory with upgrades. With "use other items" on, accept any stack of the
- * same item that carries at least the pattern's NBT.
+ * extra Hover tag or a factory with upgrades. Accept any stack of the same item that carries at
+ * least the pattern's NBT ("weak NBT"), for every pattern. Packages stay exact: their NBT is the
+ * recipe itself, and a partial match could take another recipe's package.
  */
 @Mixin(value = SimpleInput.class, remap = false)
 public abstract class SimpleInputMixin {
-
-	@Shadow
-	@Final
-	private IPackageRecipeInfo recipe;
 
 	@Shadow
 	@Final
@@ -35,9 +32,17 @@ public abstract class SimpleInputMixin {
 
 	@Inject(method = "isValid", at = @At("HEAD"), cancellable = true)
 	private void pei$partial(AEKey input, Level level, CallbackInfoReturnable<Boolean> cir) {
-		if(UseOtherItems.get(recipe) && input instanceof AEItemKey offered && template[0].what() instanceof AEItemKey wanted) {
-			cir.setReturnValue(offered.getItem() == wanted.getItem() &&
-					(wanted.getTag() == null || NbtUtils.compareNbt(wanted.getTag(), offered.getTag(), true)));
+		if(!(input instanceof AEItemKey offered) || !(template[0].what() instanceof AEItemKey wanted)) {
+			return;
 		}
+		if(offered.getItem() != wanted.getItem() || wanted.getItem() instanceof IPackageItem) {
+			return;
+		}
+		boolean ok = wanted.getTag() == null || NbtUtils.compareNbt(wanted.getTag(), offered.getTag(), true);
+		if(!offered.equals(wanted)) {
+			Diagnostics.once("isValid {} for {}: pattern NBT {} / stored NBT {}",
+					ok ? "ACCEPTS" : "rejects", wanted.getId(), wanted.getTag(), offered.getTag());
+		}
+		cir.setReturnValue(ok);
 	}
 }

@@ -31,7 +31,9 @@ import thelm.packagedexactinputs.util.UseOtherItems;
 @Mixin(value = {PackagerBlockEntity.class, PackagerExtensionBlockEntity.class}, remap = false)
 public abstract class PackagerBlockEntityMixin {
 
-	@Shadow
+	// remap = false is required here: a mixin with two targets may not have remappable members, and
+	// without it Mixin drops this whole mixin at startup ("Found a remappable @Shadow annotation").
+	@Shadow(remap = false)
 	public IPackagePattern currentPattern;
 
 	@Unique
