@@ -9,7 +9,8 @@ import thelm.packagedauto.api.IPackageRecipeInfo;
 /**
  * Per-recipe "use other items" flag, set in the Pattern Encoder. When on, the Packager records
  * the real items it consumes in the package so crafters use them instead of the pattern's copies.
- * Stored in the recipe NBT under {@link #KEY}; kept here by identity because recipe infos are not ours.
+ * On by default; a recipe turned off stores false in its NBT under {@link #KEY}. Recipes turned
+ * off are kept here by identity because recipe infos are not ours.
  */
 public final class UseOtherItems {
 
@@ -24,12 +25,18 @@ public final class UseOtherItems {
 	 */
 	public static final ThreadLocal<Boolean> LENIENT = ThreadLocal.withInitial(()->false);
 
-	private static final Map<IPackageRecipeInfo, Boolean> FLAGS = new MapMaker().weakKeys().makeMap();
+	/** Recipes with the flag turned off. */
+	private static final Map<IPackageRecipeInfo, Boolean> OFF = new MapMaker().weakKeys().makeMap();
 
 	private UseOtherItems() {}
 
+	/** The flag a serialized recipe or encoder slot carries; missing means on, so old saves turn on too. */
+	public static boolean read(net.minecraft.nbt.CompoundTag nbt) {
+		return !nbt.contains(KEY) || nbt.getBoolean(KEY);
+	}
+
 	public static boolean get(IPackageRecipeInfo recipe) {
-		return recipe != null && FLAGS.containsKey(recipe);
+		return recipe != null && !OFF.containsKey(recipe);
 	}
 
 	public static void set(IPackageRecipeInfo recipe, boolean value) {
@@ -37,10 +44,10 @@ public final class UseOtherItems {
 			return;
 		}
 		if(value) {
-			FLAGS.put(recipe, Boolean.TRUE);
+			OFF.remove(recipe);
 		}
 		else {
-			FLAGS.remove(recipe);
+			OFF.put(recipe, Boolean.TRUE);
 		}
 	}
 }

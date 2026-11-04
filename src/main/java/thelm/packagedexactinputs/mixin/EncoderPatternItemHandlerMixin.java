@@ -29,7 +29,7 @@ public abstract class EncoderPatternItemHandlerMixin implements IUseOtherItemsHo
 	public IPackageRecipeInfo recipeInfo;
 
 	@Unique
-	private boolean pei$use;
+	private boolean pei$use = true;
 
 	@Override
 	public boolean pei$get() {
@@ -47,7 +47,7 @@ public abstract class EncoderPatternItemHandlerMixin implements IUseOtherItemsHo
 
 	@Inject(method = "load", at = @At("HEAD"))
 	private void pei$load(CompoundTag nbt, CallbackInfo ci) {
-		pei$use = nbt.getBoolean(UseOtherItems.KEY);
+		pei$use = UseOtherItems.read(nbt);
 	}
 
 	@Inject(method = "save", at = @At("TAIL"))
@@ -63,13 +63,13 @@ public abstract class EncoderPatternItemHandlerMixin implements IUseOtherItemsHo
 		original.call(info, input, output, level);
 	}
 
-	/** Loading a saved recipe into the slot restores its flag; clearing the slot resets it. */
+	/** Loading a saved recipe into the slot restores its flag; clearing the slot resets it to on. */
 	@Inject(method = "setRecipe", at = @At("HEAD"))
 	private void pei$setRecipe(Int2ObjectMap<ItemStack> map, CallbackInfo ci) {
 		Boolean pending = UseOtherItems.PENDING.get();
 		UseOtherItems.PENDING.remove();
 		if(map == null) {
-			pei$set(false);
+			pei$set(true);
 		}
 		else if(pending != null) {
 			pei$set(pending);

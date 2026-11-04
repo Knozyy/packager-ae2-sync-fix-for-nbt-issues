@@ -21,8 +21,8 @@ public abstract class MiscHelperMixin {
 
 	@Inject(method = "saveRecipe", at = @At("RETURN"))
 	private void pei$saveFlag(CompoundTag nbt, IPackageRecipeInfo recipe, CallbackInfoReturnable<CompoundTag> cir) {
-		if(UseOtherItems.get(recipe)) {
-			cir.getReturnValue().putBoolean(UseOtherItems.KEY, true);
+		if(!UseOtherItems.get(recipe)) {
+			cir.getReturnValue().putBoolean(UseOtherItems.KEY, false);
 		}
 	}
 
@@ -33,17 +33,15 @@ public abstract class MiscHelperMixin {
 	@WrapOperation(method = "loadRecipe", at = @At(value = "INVOKE",
 			target = "Lthelm/packagedauto/api/IPackageRecipeInfo;load(Lnet/minecraft/nbt/CompoundTag;)V"))
 	private void pei$flagBeforeLoad(IPackageRecipeInfo recipe, CompoundTag nbt, Operation<Void> original) {
-		if(nbt.getBoolean(UseOtherItems.KEY)) {
-			UseOtherItems.set(recipe, true);
-		}
+		UseOtherItems.set(recipe, UseOtherItems.read(nbt));
 		original.call(recipe, nbt);
 	}
 
 	@Inject(method = "loadRecipe", at = @At("RETURN"))
 	private void pei$loadFlag(CompoundTag nbt, CallbackInfoReturnable<IPackageRecipeInfo> cir) {
 		IPackageRecipeInfo recipe = cir.getReturnValue();
-		if(recipe != null && nbt.getBoolean(UseOtherItems.KEY)) {
-			UseOtherItems.set(recipe, true);
+		if(recipe != null) {
+			UseOtherItems.set(recipe, UseOtherItems.read(nbt));
 		}
 	}
 
