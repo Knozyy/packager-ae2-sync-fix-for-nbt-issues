@@ -19,7 +19,8 @@
 		"appeng.SimpleInputMixin",
 		"appeng.AEPackagerMixin",
 		"appeng.AEUnpackagerMixin",
-		"appeng.AEPackagingProviderMixin"
+		"appeng.AEPackagingProviderMixin",
+		"aeallpattern.FastCraftingPlannerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
