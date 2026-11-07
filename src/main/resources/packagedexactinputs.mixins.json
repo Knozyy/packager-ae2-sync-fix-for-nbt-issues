@@ -21,6 +21,8 @@
 		"appeng.AEUnpackagerMixin",
 		"appeng.AEPackagingProviderMixin",
 		"appeng.CraftingCalculationMixin",
+		"appeng.CraftingTreeNodeMixin",
+		"appeng.AEProcessingInputMixin",
 		"aeallpattern.FastCraftingPlannerMixin"
 	],
 	"injectors": {
