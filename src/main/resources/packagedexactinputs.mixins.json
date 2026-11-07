@@ -23,6 +23,8 @@
 		"appeng.CraftingCalculationMixin",
 		"appeng.CraftingTreeNodeMixin",
 		"appeng.AEProcessingInputMixin",
+		"appeng.AECraftingPatternMixin",
+		"appeng.AECraftingInputMixin",
 		"aeallpattern.FastCraftingPlannerMixin"
 	],
 	"injectors": {
