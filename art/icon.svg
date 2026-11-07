@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1250 1250" width="1250" height="1250">
+  <!-- Packaged Exact Inputs: a taped package that keeps its item's data ({ } = NBT) -->
+  <rect width="1250" height="1250" fill="#fff"/>
+  <g transform="translate(625 625) scale(1.3) translate(-625 -600)">
+    <polygon points="625,300 905,440 905,760 625,900 345,760 345,440"
+      fill="#000" stroke="#000" stroke-width="36" stroke-linejoin="round"/>
+    <!-- face seams -->
+    <!-- run past the rounded outline so each face is cleanly separate -->
+    <polyline points="315,425 625,580 935,425" fill="none" stroke="#fff" stroke-width="18" stroke-linejoin="miter"/>
+    <line x1="625" y1="580" x2="625" y2="940" stroke="#fff" stroke-width="18"/>
+    <!-- tape across the lid and down the right side, stopping short of the seams -->
+    <g stroke="#fff" stroke-width="28" stroke-linecap="round" fill="none">
+      <line x1="500" y1="378" x2="732" y2="494"/>
+      <line x1="765" y1="552" x2="765" y2="690"/>
+    </g>
+    <!-- { } on the left face's plane -->
+    <g transform="matrix(1 0.5 0 1 345 440)" fill="none" stroke="#fff" stroke-width="30"
+       stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 114 84 C 80 84 80 104 80 128 L 80 150 C 80 168 70 174 52 178 C 70 182 80 188 80 206 L 80 228 C 80 252 80 272 114 272"/>
+      <path d="M 166 84 C 200 84 200 104 200 128 L 200 150 C 200 168 210 174 228 178 C 210 182 200 188 200 206 L 200 228 C 200 252 200 272 166 272"/>
+    </g>
+  </g>
+</svg>

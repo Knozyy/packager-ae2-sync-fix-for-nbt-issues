@@ -6,6 +6,7 @@ license = "MIT"
 	modId = "packagedexactinputs"
 	version = "0@VERSION@"
 	displayName = "Packaged Exact Inputs"
+	logoFile = "logo.png"
 	description = '''
 Lets PackagedAuto and AE2 autocrafting use the items you actually have, even when their NBT differs from the pattern's.
 
