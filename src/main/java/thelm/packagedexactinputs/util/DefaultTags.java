@@ -14,6 +14,41 @@ public final class DefaultTags {
 
 	private DefaultTags() {}
 
+	private static final String[] KEYS = {"Damage", "RepairCost"};
+
+	/**
+	 * For each default-valued tag the pattern has (Damage:0, RepairCost:0), the offered stack must
+	 * also be at the default: tag missing or 0. Dropping Damage:0 from the pattern must not let a
+	 * damaged piece through.
+	 */
+	public static boolean keepsDefaults(CompoundTag wanted, CompoundTag offered) {
+		if(wanted == null) {
+			return true;
+		}
+		for(String key : KEYS) {
+			if(wanted.contains(key, Tag.TAG_ANY_NUMERIC) && wanted.getInt(key) == 0
+					&& offered != null && offered.contains(key, Tag.TAG_ANY_NUMERIC) && offered.getInt(key) != 0) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** A copy of the tag without default-valued entries, or null if nothing else is left. */
+	public static CompoundTag stripped(CompoundTag tag) {
+		if(tag == null) {
+			return null;
+		}
+		CompoundTag copy = tag.copy();
+		if(copy.contains("Damage", Tag.TAG_ANY_NUMERIC) && copy.getInt("Damage") == 0) {
+			copy.remove("Damage");
+		}
+		if(copy.contains("RepairCost", Tag.TAG_ANY_NUMERIC) && copy.getInt("RepairCost") == 0) {
+			copy.remove("RepairCost");
+		}
+		return copy.isEmpty() ? null : copy;
+	}
+
 	/** Removes default-valued tags in place; a tag left empty is removed too. Returns the same stack. */
 	public static ItemStack strip(ItemStack stack) {
 		CompoundTag tag = stack.getTag();

@@ -40,10 +40,16 @@ public class ExactInputs {
 	/**
 	 * "Weak NBT": every tag of the pattern is also on the offered stack, extra tags are fine. A
 	 * pattern with no NBT or an empty compound ({}, as some JEI stacks carry) asks for nothing;
-	 * NbtUtils alone would turn {} down against a stack that has no NBT at all.
+	 * NbtUtils alone would turn {} down against a stack that has no NBT at all. Default-valued
+	 * tags (Damage:0, RepairCost:0) ask for nothing either: a freshly made piece has no Damage tag
+	 * and the game reads that as 0 (see DefaultTags). Real damage still has to match.
 	 */
 	public static boolean hasPatternNbt(CompoundTag wanted, CompoundTag offered) {
-		return wanted == null || wanted.isEmpty() || NbtUtils.compareNbt(wanted, offered, true);
+		if(!DefaultTags.keepsDefaults(wanted, offered)) {
+			return false;
+		}
+		CompoundTag required = DefaultTags.stripped(wanted);
+		return required == null || NbtUtils.compareNbt(required, offered, true);
 	}
 
 	public static boolean has(ItemStack pkg) {
