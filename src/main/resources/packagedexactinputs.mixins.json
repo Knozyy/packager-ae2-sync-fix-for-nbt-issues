@@ -25,6 +25,8 @@
 		"appeng.AEProcessingInputMixin",
 		"appeng.AECraftingPatternMixin",
 		"appeng.AECraftingInputMixin",
+		"appeng.AESmithingPatternMixin",
+		"appeng.AESmithingInputMixin",
 		"aeallpattern.FastCraftingPlannerMixin"
 	],
 	"injectors": {

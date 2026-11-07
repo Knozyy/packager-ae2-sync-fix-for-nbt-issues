@@ -16,6 +16,7 @@ import thelm.packagedauto.api.IPackageItem;
 import thelm.packagedauto.api.IPackageRecipeInfo;
 import thelm.packagedauto.integration.appeng.recipe.SimpleInput;
 import thelm.packagedexactinputs.util.Diagnostics;
+import thelm.packagedexactinputs.util.ExactInputs;
 import thelm.packagedexactinputs.util.RecipeIngredients;
 
 /**
@@ -49,7 +50,7 @@ public abstract class SimpleInputMixin {
 			return;
 		}
 		String why;
-		if(wanted.getTag() == null || NbtUtils.compareNbt(wanted.getTag(), offered.getTag(), true)) {
+		if(ExactInputs.hasPatternNbt(wanted.getTag(), offered.getTag())) {
 			why = "has the pattern's NBT";
 		}
 		else if(RecipeIngredients.accepts(recipe, wanted.toStack(), offered.toStack())) {

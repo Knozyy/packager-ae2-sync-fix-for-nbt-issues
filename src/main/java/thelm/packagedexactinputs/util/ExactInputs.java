@@ -34,7 +34,16 @@ public class ExactInputs {
 		if(required.isEmpty() || offered.isEmpty() || !offered.is(required.getItem())) {
 			return false;
 		}
-		return !required.hasTag() || NbtUtils.compareNbt(required.getTag(), offered.getTag(), true);
+		return hasPatternNbt(required.getTag(), offered.getTag());
+	}
+
+	/**
+	 * "Weak NBT": every tag of the pattern is also on the offered stack, extra tags are fine. A
+	 * pattern with no NBT or an empty compound ({}, as some JEI stacks carry) asks for nothing;
+	 * NbtUtils alone would turn {} down against a stack that has no NBT at all.
+	 */
+	public static boolean hasPatternNbt(CompoundTag wanted, CompoundTag offered) {
+		return wanted == null || wanted.isEmpty() || NbtUtils.compareNbt(wanted, offered, true);
 	}
 
 	public static boolean has(ItemStack pkg) {

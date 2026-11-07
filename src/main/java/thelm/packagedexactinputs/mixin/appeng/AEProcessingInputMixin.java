@@ -10,9 +10,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.Level;
 import thelm.packagedexactinputs.util.Diagnostics;
+import thelm.packagedexactinputs.util.ExactInputs;
 
 /**
  * AE2's own processing patterns (Pattern Provider) only take the exact NBT they were encoded with.
@@ -33,7 +33,7 @@ public abstract class AEProcessingInputMixin {
 				|| offered.getItem() != wanted.getItem() || offered.equals(wanted)) {
 			return;
 		}
-		boolean ok = wanted.getTag() == null || NbtUtils.compareNbt(wanted.getTag(), offered.getTag(), true);
+		boolean ok = ExactInputs.hasPatternNbt(wanted.getTag(), offered.getTag());
 		Diagnostics.once("AE2 processing pattern isValid {} for {}: pattern NBT {} / stored NBT {}",
 				ok ? "ACCEPTS" : "rejects", wanted.getId(), wanted.getTag(), offered.getTag());
 		if(ok) {

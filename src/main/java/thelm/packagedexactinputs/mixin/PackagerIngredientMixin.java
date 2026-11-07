@@ -18,7 +18,9 @@ public abstract class PackagerIngredientMixin {
 	@Inject(method = "getIngredient", at = @At("HEAD"), cancellable = true)
 	private static void pei$partial(ItemStack stack, CallbackInfoReturnable<Ingredient> cir) {
 		if(UseOtherItems.LENIENT.get() && stack.hasTag()) {
-			cir.setReturnValue(PartialNBTIngredient.of(stack.getItem(), stack.getTag()));
+			// An empty {} asks for no NBT; PartialNBTIngredient would still turn down a stack without NBT.
+			cir.setReturnValue(stack.getTag().isEmpty() ? Ingredient.of(stack.getItem())
+					: PartialNBTIngredient.of(stack.getItem(), stack.getTag()));
 		}
 	}
 }
