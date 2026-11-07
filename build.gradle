@@ -29,7 +29,7 @@ def mcVersion = "1.20.1"
 def modName = "PackagedExactInputs"
 
 group = "thelm.packagedexactinputs"
-version = "1.0.6"
+version = "1.0.7"
 base.archivesName = "${modName}-${mcVersion}"
 
 java {

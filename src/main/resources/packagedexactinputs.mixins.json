@@ -20,6 +20,7 @@
 		"appeng.AEPackagerMixin",
 		"appeng.AEUnpackagerMixin",
 		"appeng.AEPackagingProviderMixin",
+		"appeng.CraftingCalculationMixin",
 		"aeallpattern.FastCraftingPlannerMixin"
 	],
 	"injectors": {

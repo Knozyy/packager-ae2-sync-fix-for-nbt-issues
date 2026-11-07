@@ -20,6 +20,26 @@ public final class Diagnostics {
 
 	private Diagnostics() {}
 
+	/** Up to 12 keys of a counter with their amounts, NBT included. */
+	public static String keys(appeng.api.stacks.KeyCounter counter) {
+		StringBuilder sb = new StringBuilder("[");
+		int n = 0;
+		for(var entry : counter) {
+			if(n++ >= 12) {
+				sb.append(", ...");
+				break;
+			}
+			if(n > 1) {
+				sb.append(", ");
+			}
+			sb.append(entry.getLongValue()).append("x ").append(entry.getKey());
+			if(entry.getKey() instanceof appeng.api.stacks.AEItemKey item && item.getTag() != null) {
+				sb.append(item.getTag());
+			}
+		}
+		return sb.append(']').toString();
+	}
+
 	public static void once(String message, Object... args) {
 		if(SEEN.size() >= LIMIT) {
 			return;

@@ -49,6 +49,29 @@ public class MixinPlugin implements IMixinConfigPlugin {
 	@Override
 	public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
 
+	/**
+	 * The AE All Pattern injectors use require = 0 so a different aeallpattern version cannot crash
+	 * the game; say in the log whether each target method really got our call.
+	 */
 	@Override
-	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {}
+	public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+		if(!mixinClassName.contains(".mixin.aeallpattern.")) {
+			return;
+		}
+		for(String target : new String[] {"idOnlyTemplates", "tryAttempt"}) {
+			boolean found = false;
+			for(org.objectweb.asm.tree.MethodNode method : targetClass.methods) {
+				if(!method.name.equals(target)) {
+					continue;
+				}
+				for(org.objectweb.asm.tree.AbstractInsnNode insn : method.instructions) {
+					if(insn instanceof org.objectweb.asm.tree.MethodInsnNode call && call.name.contains("pei$")) {
+						found = true;
+					}
+				}
+			}
+			org.slf4j.LoggerFactory.getLogger("PackagedExactInputs").info("[PackagedExactInputs] hook in {}#{}: {}",
+					targetClassName, target, found ? "INJECTED" : "NOT injected");
+		}
+	}
 }
