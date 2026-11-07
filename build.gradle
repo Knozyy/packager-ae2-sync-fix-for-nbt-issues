@@ -28,8 +28,8 @@ repositories {
 def mcVersion = "1.20.1"
 def modName = "PackagedExactInputs"
 
-group = "thelm.packagedexactinputs"
-version = "1.0.12"
+group = "knozy.packagedexactinputs"
+version = "1.1.0"
 base.archivesName = "${modName}-${mcVersion}"
 
 java {
@@ -63,13 +63,11 @@ dependencies {
 	}
 	forge "net.minecraftforge:forge:1.20.1-47.4.23"
 
-	// Versions match the reference PackagedExCrafting 1.20 build.
-	// TODO: change these to the exact versions installed in Project Infinity.
+	// Compile-time versions. At runtime any PackagedAuto 3.4.11+ and PackagedExCrafting for 1.20.1 work.
 	modImplementation "thelm.packagedauto:PackagedAuto-1.20.1:3.4.15.46"
 	modImplementation "curse.maven:cucumber-272335:7180783"
 	modImplementation "curse.maven:extended-crafting-268387:7713530"
 	// PackagedExCrafting is built from source into libs/ (see .github/workflows/build.yml).
-	// TODO: swap for the exact jar version installed in Project Infinity.
 	modImplementation fileTree(dir: "libs", include: "PackagedExCrafting-*.jar")
 	modImplementation "appeng:appliedenergistics2-forge:15.4.10"
 
