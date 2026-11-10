@@ -27,7 +27,8 @@ Items that differ in a value the pattern asks for are still turned down. A wood 
 **This also covers AE2's own patterns** in a Pattern Provider:
 
 - **Processing patterns** use the same weak-NBT rule.
-- **Crafting and smithing patterns** accept a stored item of the same kind when the recipe still matches and makes **exactly** the pattern's output. The Molecular Assembler checks the same thing, so a craft never jams.
+- **Crafting and smithing patterns** accept a stored item of the same kind when the recipe still matches and makes the pattern's output. The Molecular Assembler checks the same thing, so a craft never jams.
+- **Recipes that carry data over keep it.** Mekanism copies a machine's upgrades, energy and security onto the factory made from it. A crafting pattern takes the upgraded machine, the Molecular Assembler hands out the factory *with* those upgrades, and the crafting job counts it as the pattern's output.
 
 ## Per-pattern switch
 

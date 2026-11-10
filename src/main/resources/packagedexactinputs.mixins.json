@@ -23,6 +23,8 @@
 		"appeng.AEProcessingInputMixin",
 		"appeng.AECraftingPatternMixin",
 		"appeng.AECraftingInputMixin",
+		"appeng.CraftingCpuLogicMixin",
+		"appeng.ExecutingCraftingJobAccessor",
 		"appeng.AESmithingPatternMixin",
 		"appeng.AESmithingInputMixin",
 		"aeallpattern.FastCraftingPlannerMixin"

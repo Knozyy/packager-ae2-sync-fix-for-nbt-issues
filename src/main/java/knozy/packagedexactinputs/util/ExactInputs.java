@@ -52,6 +52,15 @@ public class ExactInputs {
 		return required == null || NbtUtils.compareNbt(required, offered, true);
 	}
 
+	/**
+	 * For a craft result: the wanted stack itself, or the same item and count carrying at least its
+	 * NBT. Recipes such as Mekanism's copy the upgrades of the machine they consume onto the result,
+	 * so a factory made from an upgraded machine is the pattern's factory plus those upgrades.
+	 */
+	public static boolean sameOrRicher(ItemStack wanted, ItemStack made) {
+		return ItemStack.matches(wanted, made) || made.getCount() == wanted.getCount() && matches(wanted, made);
+	}
+
 	public static boolean has(ItemStack pkg) {
 		return pkg.hasTag() && pkg.getTag().contains(TAG, Tag.TAG_LIST);
 	}
