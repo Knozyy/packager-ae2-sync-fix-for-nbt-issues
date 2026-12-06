@@ -23,10 +23,6 @@ repositories {
 		forRepository { maven { url = "https://modmaven.dev/" } }
 		filter { includeGroup "appeng" }
 	}
-	exclusiveContent {
-		forRepository { maven { url = "https://maven.blamejared.com/" } }
-		filter { includeGroup "mezz.jei" }
-	}
 }
 
 def mcVersion = "1.20.1"
@@ -74,8 +70,6 @@ dependencies {
 	// PackagedExCrafting is built from source into libs/ (see .github/workflows/build.yml).
 	modImplementation fileTree(dir: "libs", include: "PackagedExCrafting-*.jar")
 	modImplementation "appeng:appliedenergistics2-forge:15.4.10"
-	// Only the API, for the client mixin on AE2's JEI "encode pattern" button; JEI is optional at runtime.
-	modCompileOnly "mezz.jei:jei-1.20.1-common-api:15.56.0.205"
 
 	annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
 	implementation "io.github.llamalad7:mixinextras-forge:0.5.0"

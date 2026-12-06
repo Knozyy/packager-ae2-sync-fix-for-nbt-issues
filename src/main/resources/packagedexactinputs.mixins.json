@@ -33,7 +33,6 @@
 		"defaultRequire": 1
 	},
 	"client": [
-		"EncoderScreenMixin",
-		"jei.AEEncodeTransferTooltipMixin"
+		"EncoderScreenMixin"
 	]
 }

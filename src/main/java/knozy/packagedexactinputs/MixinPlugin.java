@@ -9,16 +9,13 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import net.minecraftforge.fml.loading.LoadingModList;
 
-/** Skips the AE2 mixins when AE2 is not installed, the AE All Pattern ones without that mod, and the AE2 + JEI ones without JEI. */
+/** Skips the AE2 mixins when AE2 is not installed, and the AE All Pattern ones without that mod. */
 public class MixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
 		if(mixinClassName.contains(".mixin.appeng.")) {
 			return isLoaded("ae2");
-		}
-		if(mixinClassName.contains(".mixin.jei.")) {
-			return isLoaded("ae2") && isLoaded("jei");
 		}
 		if(mixinClassName.contains(".mixin.aeallpattern.")) {
 			return isLoaded("ae2") && isLoaded("aeallpattern");
