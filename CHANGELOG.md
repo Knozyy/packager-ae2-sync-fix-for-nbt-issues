@@ -1,9 +1,5 @@
 # Changelog
 
-## 1.1.2
-
-- **The tooltip of AE2's "+" button in JEI no longer overlaps another tooltip.** On a recipe page, AE2's "+" button for encoding a pattern drew its *Encode pattern* hint itself, at the mouse, while JEI drew the button's tooltip at the same spot. The hint now goes into JEI's own tooltip, so there is one box and JEI keeps it on screen. Client side only, and only with AE2 and JEI installed.
-
 ## 1.1.1
 
 - **Recipes that carry data over now work with AE2 crafting patterns.** Some crafting recipes copy data from an input onto the result, such as the upgrades installed in a machine. The result is then the pattern's output plus extra NBT, and the plan said *Missing* for an upgraded machine that was sitting in storage.
