@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- **New option: `ae2OwnPatterns`** in `config/packagedexactinputs.properties`, created on first start. Set it to `false` and restart to leave AE2's own processing, crafting and smithing patterns exact; the weak-NBT rule then only applies to PackagedAuto patterns. The default, `true`, keeps the current behaviour.
+
 ## 1.2.1
 
 - **Fixed a crash when a Pattern Provider pushed a processing pattern with gaps or repeated inputs** ("Expected at least 1 of ae2:energy_cell when pushing pattern"). The plan took a stored item with extra NBT, such as a charged Energy Cell, but the push looked for the pattern's exact item and crashed the grid. The push now hands over the item the plan took, in the pattern's slot order.
