@@ -44,6 +44,73 @@ public final class AEInputs {
 		return new ArrayList<>(byKey.values());
 	}
 
+	/**
+	 * The "weak NBT" rule for AE2 processing patterns: a stored stack of the same item that is not
+	 * the pattern's own key but carries at least the pattern's NBT. AEProcessingInputMixin accepts
+	 * these in plans and AEProcessingPatternMixin pushes them, so both read the rule from here.
+	 */
+	public static boolean isWeakVariant(AEKey wanted, AEKey offered) {
+		return wanted instanceof AEItemKey w && offered instanceof AEItemKey o
+				&& o.getItem() == w.getItem() && !o.equals(w)
+				&& ExactInputs.hasPatternNbt(w.getTag(), o.getTag());
+	}
+
+	/**
+	 * What a processing pattern with gaps or repeated inputs pushes, slot by slot in pattern order,
+	 * taken from the stacks AE2 extracted for it. AE2 looks each slot up by the pattern's exact key,
+	 * so a weak-NBT variant the plan extracted (an energy cell with other NBT) counted as 0 and the
+	 * grid crashed. Exact keys are handed out first for every slot, so a variant is never spent where
+	 * the exact item would do; whatever a slot still lacks is then filled with its variants.
+	 * Throws like AE2 when even that is not enough, before anything has been pushed.
+	 */
+	public static List<GenericStack> planSparsePush(GenericStack[] sparseInputs, KeyCounter available) {
+		List<List<GenericStack>> perSlot = new ArrayList<>();
+		long[] missing = new long[sparseInputs.length];
+		for(int i = 0; i < sparseInputs.length; ++i) {
+			perSlot.add(new ArrayList<>());
+			GenericStack input = sparseInputs[i];
+			if(input != null) {
+				missing[i] = input.amount() - take(input.what(), input.amount(), available, perSlot.get(i));
+			}
+		}
+		for(int i = 0; i < sparseInputs.length; ++i) {
+			if(missing[i] <= 0) {
+				continue;
+			}
+			AEKey wanted = sparseInputs[i].what();
+			List<AEKey> variants = new ArrayList<>();
+			for(var entry : available) {
+				if(entry.getLongValue() > 0 && isWeakVariant(wanted, entry.getKey())) {
+					variants.add(entry.getKey());
+				}
+			}
+			for(AEKey variant : variants) {
+				if(missing[i] <= 0) {
+					break;
+				}
+				missing[i] -= take(variant, missing[i], available, perSlot.get(i));
+			}
+			if(missing[i] > 0) {
+				long amount = sparseInputs[i].amount();
+				throw new RuntimeException("Expected at least %d of %s when pushing pattern, but only %d available"
+						.formatted(amount, wanted, amount - missing[i]));
+			}
+		}
+		List<GenericStack> result = new ArrayList<>();
+		perSlot.forEach(result::addAll);
+		return result;
+	}
+
+	/** Moves up to amount of key out of available into out; returns how much it moved. */
+	private static long take(AEKey key, long amount, KeyCounter available, List<GenericStack> out) {
+		long taken = Math.min(amount, available.get(key));
+		if(taken > 0) {
+			out.add(new GenericStack(key, taken));
+			available.remove(key, taken);
+		}
+		return Math.max(taken, 0);
+	}
+
 	/** The real items AE2 handed to a pattern push. */
 	public static List<ItemStack> toStacks(KeyCounter[] inputHolder) {
 		List<ItemStack> result = new ArrayList<>();

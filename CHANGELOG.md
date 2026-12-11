@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- **Fixed a crash when a Pattern Provider pushed a processing pattern with gaps or repeated inputs** ("Expected at least 1 of ae2:energy_cell when pushing pattern"). The plan took a stored item with extra NBT, such as a charged Energy Cell, but the push looked for the pattern's exact item and crashed the grid. The push now hands over the item the plan took, in the pattern's slot order.
+
 ## 1.2.0
 
 - **The Encoder's NBT button is gone.** Crafters now always get your real items with their NBT, which was the button's default (green). Recipes that had been switched to red get the real items as well.

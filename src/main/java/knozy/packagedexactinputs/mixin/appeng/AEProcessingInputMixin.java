@@ -7,17 +7,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import net.minecraft.world.level.Level;
-import knozy.packagedexactinputs.util.ExactInputs;
+import knozy.packagedexactinputs.util.AEInputs;
 
 /**
  * AE2's own processing patterns (Pattern Provider) only take the exact NBT they were encoded with.
  * Give them the same "weak NBT" rule as PackagedAuto patterns: a stored stack of the same item that
  * carries at least the pattern's NBT. The machine gets the real item and its own recipe decides.
  * (AE2 crafting patterns already have this through "Allow Substitutions", checked by the recipe.)
+ * AEProcessingPatternMixin makes the push hand these stacks over as well.
  */
 @Mixin(targets = "appeng.crafting.pattern.AEProcessingPattern$Input", remap = false)
 public abstract class AEProcessingInputMixin {
@@ -28,11 +28,7 @@ public abstract class AEProcessingInputMixin {
 
 	@Inject(method = "isValid", at = @At("HEAD"), cancellable = true)
 	private void pei$weakNbt(AEKey input, Level level, CallbackInfoReturnable<Boolean> cir) {
-		if(!(input instanceof AEItemKey offered) || !(template[0].what() instanceof AEItemKey wanted)
-				|| offered.getItem() != wanted.getItem() || offered.equals(wanted)) {
-			return;
-		}
-		if(ExactInputs.hasPatternNbt(wanted.getTag(), offered.getTag())) {
+		if(AEInputs.isWeakVariant(template[0].what(), input)) {
 			cir.setReturnValue(true);
 		}
 	}

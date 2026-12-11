@@ -19,6 +19,7 @@
 		"appeng.AEUnpackagerMixin",
 		"appeng.AEPackagingProviderMixin",
 		"appeng.AEProcessingInputMixin",
+		"appeng.AEProcessingPatternMixin",
 		"appeng.AECraftingPatternMixin",
 		"appeng.AECraftingInputMixin",
 		"appeng.CraftingCpuLogicMixin",
