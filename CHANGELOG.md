@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- **The Encoder's NBT button is gone.** Crafters now always get your real items with their NBT, which was the button's default (green). Recipes that had been switched to red get the real items as well.
+
 ## 1.1.1
 
 - **Recipes that carry data over now work with AE2 crafting patterns.** Some crafting recipes copy data from an input onto the result, such as the upgrades installed in a machine. The result is then the pattern's output plus extra NBT, and the plan said *Missing* for an upgraded machine that was sitting in storage.

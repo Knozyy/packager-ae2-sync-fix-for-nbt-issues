@@ -30,15 +30,6 @@ Items that differ in a value the pattern asks for are still turned down. A wood 
 - **Crafting and smithing patterns** accept a stored item of the same kind when the recipe still matches and makes the pattern's output. The Molecular Assembler checks the same thing, so a craft never jams.
 - **Recipes that carry data over keep it.** Mekanism copies a machine's upgrades, energy and security onto the factory made from it. A crafting pattern takes the upgraded machine, the Molecular Assembler hands out the factory *with* those upgrades, and the crafting job counts it as the pattern's output.
 
-## Per-pattern switch
-
-The PackagedAuto Encoder gets an **NBT** button.
-
-- **Green (default):** the crafter gets your real items.
-- **Red:** the crafter gets the pattern's copies, the old behaviour.
-
-Crafting plans accept matching items either way.
-
 ## Requirements
 
 - Minecraft 1.20.1, Forge 47+

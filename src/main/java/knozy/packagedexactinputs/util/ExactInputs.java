@@ -23,10 +23,16 @@ public class ExactInputs {
 	/** Package item NBT key holding the real consumed items. */
 	public static final String TAG = "ActualInputs";
 
+	/**
+	 * Set while a Packager matches its slots against a pattern, so data-carrying pattern inputs
+	 * accept items with extra data (see #matches).
+	 */
+	public static final ThreadLocal<Boolean> LENIENT = ThreadLocal.withInitial(()->false);
+
 	private ExactInputs() {}
 
 	/**
-	 * Loose match used when "use other items" is on: same item, and every tag the pattern stack
+	 * Loose match used while a Packager matches its slots: same item, and every tag the pattern stack
 	 * has must also be on the offered stack (extra tags such as Hover:0b are allowed).
 	 * A pattern stack without NBT accepts any NBT.
 	 */

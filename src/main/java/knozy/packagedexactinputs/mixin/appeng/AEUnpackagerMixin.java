@@ -14,7 +14,6 @@ import thelm.packagedauto.block.entity.UnpackagerBlockEntity;
 import thelm.packagedauto.integration.appeng.blockentity.AEUnpackagerBlockEntity;
 import knozy.packagedexactinputs.util.IActualInputsTracker;
 import knozy.packagedexactinputs.util.PendingInputs;
-import knozy.packagedexactinputs.util.UseOtherItems;
 
 /**
  * The ME Unpackager never receives the packages themselves: AE2 consumes them and only tells it the
@@ -27,7 +26,7 @@ public abstract class AEUnpackagerMixin {
 			target = "Lthelm/packagedauto/block/entity/UnpackagerBlockEntity$PackageTracker;fillRecipe(Lthelm/packagedauto/api/IPackageRecipeInfo;)V"))
 	private void pei$fill(UnpackagerBlockEntity.PackageTracker tracker, IPackageRecipeInfo recipe, Operation<Void> original) {
 		original.call(tracker, recipe);
-		if(!UseOtherItems.get(recipe)) {
+		if(recipe == null) {
 			return;
 		}
 		List<List<ItemStack>> parts = PendingInputs.pollAll(recipe);

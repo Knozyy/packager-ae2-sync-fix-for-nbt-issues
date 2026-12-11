@@ -22,7 +22,6 @@ import thelm.packagedauto.block.entity.PackagerBlockEntity;
 import thelm.packagedauto.block.entity.PackagerExtensionBlockEntity;
 import knozy.packagedexactinputs.util.ExactInputs;
 import knozy.packagedexactinputs.util.PendingInputs;
-import knozy.packagedexactinputs.util.UseOtherItems;
 
 /**
  * Covers the Packager and the Packager Extension (and their AE2 subclasses): both share the same
@@ -41,18 +40,18 @@ public abstract class PackagerBlockEntityMixin {
 
 	/**
 	 * Every place that matches the slots against a pattern reads that pattern's inputs first.
-	 * When its recipe has "use other items" on, make the matching that follows accept extra NBT.
+	 * Make the matching that follows accept extra NBT.
 	 */
 	@WrapOperation(method = {"isInputValid", "getPattern", "finishProcess"}, at = @At(value = "INVOKE",
 			target = "Lthelm/packagedauto/api/IPackagePattern;getInputs()Ljava/util/List;"))
 	private List<ItemStack> pei$lenient(IPackagePattern pattern, Operation<List<ItemStack>> original) {
-		UseOtherItems.LENIENT.set(UseOtherItems.get(pattern.getRecipeInfo()));
+		ExactInputs.LENIENT.set(pattern.getRecipeInfo() != null);
 		return original.call(pattern);
 	}
 
 	@Inject(method = {"isInputValid", "getPattern", "finishProcess"}, at = @At("RETURN"))
 	private void pei$strict(CallbackInfo ci) {
-		UseOtherItems.LENIENT.set(false);
+		ExactInputs.LENIENT.set(false);
 	}
 
 	@Inject(method = "finishProcess", at = @At("HEAD"))
@@ -70,7 +69,7 @@ public abstract class PackagerBlockEntityMixin {
 		List<ItemStack> before = pei$before;
 		pei$before = null;
 		IPackagePattern pattern = currentPattern;
-		if(before == null || pattern == null || !UseOtherItems.get(pattern.getRecipeInfo())) {
+		if(before == null || pattern == null || pattern.getRecipeInfo() == null) {
 			return;
 		}
 		List<ItemStack> after = self.getItemHandler().getStacks().subList(0, 9);
@@ -93,12 +92,12 @@ public abstract class PackagerBlockEntityMixin {
 
 	/**
 	 * Packages that carry different real items must not merge into one stack,
-	 * so with "use other items" on, only start a new package when the output slot is empty.
+	 * so only start a new package when the output slot is empty.
 	 * AE2 packagers keep the real items aside instead, so their packages may stack.
 	 */
 	@Inject(method = "canStart", at = @At("RETURN"), cancellable = true)
 	private void pei$noStacking(CallbackInfoReturnable<Boolean> cir) {
-		if(cir.getReturnValueZ() && currentPattern != null && UseOtherItems.get(currentPattern.getRecipeInfo()) && !pei$isAE()) {
+		if(cir.getReturnValueZ() && currentPattern != null && currentPattern.getRecipeInfo() != null && !pei$isAE()) {
 			BaseBlockEntity self = (BaseBlockEntity)(Object)this;
 			if(!self.getItemHandler().getStackInSlot(9).isEmpty()) {
 				cir.setReturnValue(false);
