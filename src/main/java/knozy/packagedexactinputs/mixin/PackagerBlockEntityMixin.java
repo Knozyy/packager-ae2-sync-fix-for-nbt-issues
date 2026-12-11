@@ -15,11 +15,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import net.minecraft.world.item.ItemStack;
-import thelm.packagedauto.api.IPackageItem;
 import thelm.packagedauto.api.IPackagePattern;
 import thelm.packagedauto.block.entity.BaseBlockEntity;
 import thelm.packagedauto.block.entity.PackagerBlockEntity;
 import thelm.packagedauto.block.entity.PackagerExtensionBlockEntity;
+import thelm.packagedauto.util.MiscHelper;
 import knozy.packagedexactinputs.util.ExactInputs;
 import knozy.packagedexactinputs.util.PendingInputs;
 import knozy.packagedexactinputs.util.UseOtherItems;
@@ -41,7 +41,7 @@ public abstract class PackagerBlockEntityMixin {
 
 	/**
 	 * Every place that matches the slots against a pattern reads that pattern's inputs first.
-	 * When its recipe has "use other items" on, make the matching that follows accept extra NBT.
+	 * When its recipe has "use other items" on, make the matching that follows accept extra data.
 	 */
 	@WrapOperation(method = {"isInputValid", "getPattern", "finishProcess"}, at = @At(value = "INVOKE",
 			target = "Lthelm/packagedauto/api/IPackagePattern;getInputs()Ljava/util/List;"))
@@ -79,16 +79,16 @@ public abstract class PackagerBlockEntityMixin {
 			return;
 		}
 		if(pei$isAE()) {
-			// The package goes into an AE2 network, which must see it with its plain NBT.
+			// The package goes into an AE2 network, which must see it with its plain components.
 			PendingInputs.push(pattern.getRecipeInfo(), pattern.getIndex(), consumed);
 			return;
 		}
 		ItemStack output = self.getItemHandler().getStackInSlot(9);
 		// canStart only allows an empty output slot, so a single fresh package is expected here.
-		if(output.isEmpty() || output.getCount() != 1 || !(output.getItem() instanceof IPackageItem)) {
+		if(output.isEmpty() || output.getCount() != 1 || !MiscHelper.INSTANCE.isPackage(output) || self.getLevel() == null) {
 			return;
 		}
-		ExactInputs.write(output, consumed);
+		ExactInputs.write(output, consumed, self.getLevel().registryAccess());
 	}
 
 	/**

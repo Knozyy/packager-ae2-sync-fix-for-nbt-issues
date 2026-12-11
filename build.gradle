@@ -1,97 +1,60 @@
 plugins {
-	id "com.crystaelix.loom" version "1.17-SNAPSHOT"
-	id "eclipse"
-	id "idea"
-	id "com.crystaelix.blossom" version "1.3.2"
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.75'
+}
+
+def mcVersion = '1.21.1'
+def modName = 'PackagedExactInputs'
+
+group = 'knozy.packagedexactinputs'
+version = mod_version
+base.archivesName = "${modName}-${mcVersion}"
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = neo_version
+
+    mods {
+        packagedexactinputs {
+            sourceSet sourceSets.main
+        }
+    }
 }
 
 repositories {
-	mavenCentral()
-	exclusiveContent {
-		forRepository { maven { url = "https://maven.parchmentmc.net/" } }
-		filter { includeGroup "org.parchmentmc.data" }
-	}
-	exclusiveContent {
-		forRepository { maven { url = "https://maven.crystaelix.com/releases/" } }
-		filter { includeGroup "thelm.packagedauto" }
-	}
-	exclusiveContent {
-		forRepository { maven { url = "https://cursemaven.com/" } }
-		filter { includeGroup "curse.maven" }
-	}
-	exclusiveContent {
-		forRepository { maven { url = "https://modmaven.dev/" } }
-		filter { includeGroup "appeng" }
-	}
-}
-
-def mcVersion = "1.20.1"
-def modName = "PackagedExactInputs"
-
-group = "knozy.packagedexactinputs"
-version = "1.1.1"
-base.archivesName = "${modName}-${mcVersion}"
-
-java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)
-		vendor = JvmVendorSpec.AZUL
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	options.encoding = "UTF-8"
-}
-
-loom {
-	silentMojangMappingsLicense()
-	mixin {
-		defaultRefmapName = "packagedexactinputs.refmap.json"
-	}
-	runs {
-		configureEach { property "forge.logging.console.level", "debug" }
-		client
-		server
-	}
+    maven {
+        url = 'https://www.cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:1.20.1"
-	mappings loom.layered {
-		officialMojangMappings()
-		parchment "org.parchmentmc.data:parchment-1.20.1:2023.09.03@zip"
-	}
-	forge "net.minecraftforge:forge:1.20.1-47.4.23"
-
-	// Compile-time versions. At runtime any PackagedAuto 3.4.11+ and PackagedExCrafting for 1.20.1 work.
-	modImplementation "thelm.packagedauto:PackagedAuto-1.20.1:3.4.15.46"
-	modImplementation "curse.maven:cucumber-272335:7180783"
-	modImplementation "curse.maven:extended-crafting-268387:7713530"
-	// PackagedExCrafting is built from source into libs/ (see .github/workflows/build.yml).
-	modImplementation fileTree(dir: "libs", include: "PackagedExCrafting-*.jar")
-	modImplementation "appeng:appliedenergistics2-forge:15.4.10"
-
-	annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
-	implementation "io.github.llamalad7:mixinextras-forge:0.5.0"
-	include "io.github.llamalad7:mixinextras-forge:0.5.0" // bundled (jar-in-jar) so the modpack need not provide it
-	compileOnly "io.github.llamalad7:mixinextras-common:0.5.0"
-	annotationProcessor "io.github.llamalad7:mixinextras-common:0.5.0"
+    // Compile-time versions (CurseMaven: curse.maven:<slug>-<projectId>:<fileId>). Not shipped.
+    // NeoForge 1.21.1 runs on Mojang names and already bundles MixinExtras, so nothing is remapped or bundled.
+    compileOnly 'curse.maven:packagedauto-308380:9690543'        // PackagedAuto 1.21.1-4.0.8.23
+    compileOnly 'curse.maven:packagedexcrafting-322861:8533371'  // PackagedExCrafting 1.21.1-4.0.0.11
+    compileOnly 'curse.maven:extended-crafting-268387:8796905'   // Extended Crafting 1.21.1-7.0.9
+    compileOnly 'curse.maven:cucumber-272335:8035802'            // Cucumber 1.21.1-8.0.16
+    compileOnly 'curse.maven:applied-energistics-2-223794:9676922' // AE2 19.2.20
+    compileOnly 'curse.maven:guideme-1173950:9366366'            // GuideME 21.1.22 (AE2's API references it)
 }
 
-def replacements = ["0@VERSION@": version]
-blossom { replaceToken(replacements) }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
 
+def replacements = [mod_version: mod_version]
 processResources {
-	inputs.properties(replacements)
-	filesMatching(["META-INF/mods.toml"]) {
-		filter { it.replace(replacements) }
-	}
+    inputs.properties(replacements)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(replacements)
+    }
 }
 
 jar {
-	manifest.attributes(
-		"MixinConfigs": "packagedexactinputs.mixins.json",
-		"Implementation-Title": modName,
-		"Implementation-Version": version
-	)
+    manifest.attributes(
+        'Implementation-Title': modName,
+        'Implementation-Version': version
+    )
 }

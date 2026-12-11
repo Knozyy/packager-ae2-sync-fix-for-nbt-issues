@@ -1,3 +1,3 @@
 {
-	"gui.packagedexactinputs.use_other_items": "Use items from the network: keeps the real NBT of the items instead of the pattern's copies"
+	"gui.packagedexactinputs.use_other_items": "Use items from the network: keeps the real data of the items instead of the pattern's copies"
 }

@@ -1,32 +1,37 @@
 package knozy.packagedexactinputs.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thelm.packagedauto.menu.EncoderMenu;
+import knozy.packagedexactinputs.PackagedExactInputs;
 import knozy.packagedexactinputs.util.IUseOtherItemsHolder;
 
-public record ToggleUseOtherItemsPacket(boolean value) {
+public record ToggleUseOtherItemsPacket(boolean value) implements CustomPacketPayload {
 
-	public void encode(FriendlyByteBuf buf) {
-		buf.writeBoolean(value);
+	public static final Type<ToggleUseOtherItemsPacket> TYPE =
+			new Type<>(ResourceLocation.fromNamespaceAndPath(PackagedExactInputs.MOD_ID, "toggle_use_other_items"));
+	public static final StreamCodec<RegistryFriendlyByteBuf, ToggleUseOtherItemsPacket> STREAM_CODEC = ByteBufCodecs.BOOL.
+			map(ToggleUseOtherItemsPacket::new, ToggleUseOtherItemsPacket::value).cast();
+
+	@Override
+	public Type<ToggleUseOtherItemsPacket> type() {
+		return TYPE;
 	}
 
-	public static ToggleUseOtherItemsPacket decode(FriendlyByteBuf buf) {
-		return new ToggleUseOtherItemsPacket(buf.readBoolean());
-	}
-
-	public void handle(Supplier<NetworkEvent.Context> ctx) {
-		ServerPlayer player = ctx.get().getSender();
-		ctx.get().enqueueWork(()->{
-			if(player != null && player.containerMenu instanceof EncoderMenu menu) {
-				((IUseOtherItemsHolder)menu.patternItemHandler).pei$set(value);
-				menu.patternItemHandler.updateRecipeInfo(true);
-				menu.setupSlots();
-			}
-		});
-		ctx.get().setPacketHandled(true);
+	public void handle(IPayloadContext ctx) {
+		if(ctx.player() instanceof ServerPlayer player) {
+			ctx.enqueueWork(()->{
+				if(player.containerMenu instanceof EncoderMenu menu) {
+					((IUseOtherItemsHolder)menu.patternItemHandler).pei$set(value);
+					menu.patternItemHandler.updateRecipeInfo(true);
+					menu.setupSlots();
+				}
+			});
+		}
 	}
 }

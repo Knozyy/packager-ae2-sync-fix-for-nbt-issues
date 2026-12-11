@@ -11,18 +11,18 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import net.minecraft.world.level.Level;
-import thelm.packagedauto.api.IPackageItem;
 import thelm.packagedauto.api.IPackageRecipeInfo;
 import thelm.packagedauto.integration.appeng.recipe.SimpleInput;
+import thelm.packagedauto.util.MiscHelper;
 import knozy.packagedexactinputs.util.ExactInputs;
 import knozy.packagedexactinputs.util.RecipeIngredients;
 
 /**
  * AE2 only lets a pattern input use a stored item whose key passes isValid, and PackagedAuto
- * demands the exact NBT there, so crafting plans said "Missing" for a jetpack with an extra Hover
- * tag or a factory with upgrades. Accept a stack of the same item when it carries at least the
- * pattern's NBT ("weak NBT", ExactInputs#hasPatternNbt), or when an NBT-aware ingredient of the
- * pattern's recipe takes it (RecipeIngredients). Packages stay exact: their NBT is the recipe
+ * demands the exact components there, so crafting plans said "Missing" for a jetpack with an extra Hover
+ * flag or a factory with upgrades. Accept a stack of the same item when it carries at least the
+ * pattern's data ("weak components", ExactInputs#matches), or when a data-aware ingredient of the
+ * pattern's recipe takes it (RecipeIngredients). Packages stay exact: their data is the recipe
  * itself, and a partial match could take another recipe's package.
  */
 @Mixin(value = SimpleInput.class, remap = false)
@@ -41,14 +41,14 @@ public abstract class SimpleInputMixin {
 		if(!(input instanceof AEItemKey offered) || !(template[0].what() instanceof AEItemKey wanted)) {
 			return;
 		}
-		if(offered.getItem() != wanted.getItem() || wanted.getItem() instanceof IPackageItem) {
+		if(offered.getItem() != wanted.getItem() || MiscHelper.INSTANCE.isPackage(wanted.getReadOnlyStack())) {
 			return;
 		}
 		if(offered.equals(wanted)) {
 			cir.setReturnValue(true);
 			return;
 		}
-		cir.setReturnValue(ExactInputs.hasPatternNbt(wanted.getTag(), offered.getTag())
+		cir.setReturnValue(ExactInputs.matches(wanted.getReadOnlyStack(), offered.getReadOnlyStack())
 				|| RecipeIngredients.accepts(recipe, wanted.toStack(), offered.toStack()));
 	}
 }

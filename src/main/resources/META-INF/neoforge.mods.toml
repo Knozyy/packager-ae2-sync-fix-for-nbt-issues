@@ -1,0 +1,49 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+	modId = "packagedexactinputs"
+	version = "${mod_version}"
+	displayName = "Packaged Exact Inputs"
+	logoFile = "logo.png"
+	description = '''
+Lets PackagedAuto and AE2 autocrafting use the items you actually have, even when their data components differ from the pattern's.
+
+- Crafting plans no longer say "Missing" for a stored item that carries at least the pattern's data (a jetpack with Hover set, a machine with upgrades, enchanted armor), or that the pattern's recipe accepts anyway.
+- The real items (with their data) reach the PackagedExCrafting crafters instead of the pattern's copies.
+- Also covers AE2's own crafting, smithing and processing patterns.
+'''
+	authors = "knozy"
+	credits = "Built on PackagedAuto and PackagedExCrafting by TheLMiffy1111."
+
+[[mixins]]
+	config = "packagedexactinputs.mixins.json"
+
+[[dependencies.packagedexactinputs]]
+	modId = "neoforge"
+	type = "required"
+	versionRange = "[21.1.0,)"
+	ordering = "NONE"
+	side = "BOTH"
+
+[[dependencies.packagedexactinputs]]
+	modId = "minecraft"
+	type = "required"
+	versionRange = "[1.21.1,1.21.2)"
+	ordering = "NONE"
+	side = "BOTH"
+
+[[dependencies.packagedexactinputs]]
+	modId = "packagedauto"
+	type = "required"
+	versionRange = "[4.0.8,)"
+	ordering = "AFTER"
+	side = "BOTH"
+
+[[dependencies.packagedexactinputs]]
+	modId = "packagedexcrafting"
+	type = "required"
+	versionRange = "*"
+	ordering = "AFTER"
+	side = "BOTH"

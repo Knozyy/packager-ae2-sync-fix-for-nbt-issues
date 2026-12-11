@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import thelm.packagedauto.inventory.EncoderPatternItemHandler;
-import knozy.packagedexactinputs.PackagedExactInputs;
+import net.neoforged.neoforge.network.PacketDistributor;
 import knozy.packagedexactinputs.network.ToggleUseOtherItemsPacket;
 import knozy.packagedexactinputs.util.IUseOtherItemsHolder;
 
@@ -40,7 +40,7 @@ public class UseOtherItemsButton extends AbstractButton {
 	@Override
 	public void onPress() {
 		boolean value = !isOn();
-		PackagedExactInputs.CHANNEL.sendToServer(new ToggleUseOtherItemsPacket(value));
+		PacketDistributor.sendToServer(new ToggleUseOtherItemsPacket(value));
 		EncoderPatternItemHandler h = handler.get();
 		((IUseOtherItemsHolder)h).pei$set(value);
 		h.updateRecipeInfo(true);

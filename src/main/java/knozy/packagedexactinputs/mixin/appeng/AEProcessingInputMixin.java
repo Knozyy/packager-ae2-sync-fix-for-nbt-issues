@@ -14,9 +14,9 @@ import net.minecraft.world.level.Level;
 import knozy.packagedexactinputs.util.ExactInputs;
 
 /**
- * AE2's own processing patterns (Pattern Provider) only take the exact NBT they were encoded with.
- * Give them the same "weak NBT" rule as PackagedAuto patterns: a stored stack of the same item that
- * carries at least the pattern's NBT. The machine gets the real item and its own recipe decides.
+ * AE2's own processing patterns (Pattern Provider) only take the exact components they were encoded with.
+ * Give them the same "weak components" rule as PackagedAuto patterns: a stored stack of the same item that
+ * carries at least the pattern's data. The machine gets the real item and its own recipe decides.
  * (AE2 crafting patterns already have this through "Allow Substitutions", checked by the recipe.)
  */
 @Mixin(targets = "appeng.crafting.pattern.AEProcessingPattern$Input", remap = false)
@@ -32,7 +32,7 @@ public abstract class AEProcessingInputMixin {
 				|| offered.getItem() != wanted.getItem() || offered.equals(wanted)) {
 			return;
 		}
-		if(ExactInputs.hasPatternNbt(wanted.getTag(), offered.getTag())) {
+		if(ExactInputs.matches(wanted.getReadOnlyStack(), offered.getReadOnlyStack())) {
 			cir.setReturnValue(true);
 		}
 	}

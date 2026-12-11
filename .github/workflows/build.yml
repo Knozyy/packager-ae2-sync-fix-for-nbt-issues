@@ -12,20 +12,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          # Gradle (loom plugin) needs 21 to run; the project compiles with a 17 toolchain.
-          java-version: |
-            17
-            21
+          java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
-
-      # The addon compiles against PackagedExCrafting, so build the 1.20 branch first.
-      - name: Build PackagedExCrafting (1.20)
-        run: |
-          git clone --depth 1 --branch 1.20 https://github.com/TheLMiffy1111/PackagedExCrafting.git ../PackagedExCrafting
-          (cd ../PackagedExCrafting && bash gradlew remapJar --no-daemon)
-          mkdir -p libs
-          cp ../PackagedExCrafting/build/libs/PackagedExCrafting-1.20.1-*[0-9].jar libs/
 
       - name: Build addon
         run: bash gradlew build --no-daemon

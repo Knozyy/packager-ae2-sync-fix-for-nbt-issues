@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 (NeoForge 1.21.1)
+
+- **Port to Minecraft 1.21.1 (NeoForge), with every feature of 1.1.1 for 1.20.1.** Needs PackagedAuto 4.0.8 or newer and PackagedExCrafting for 1.21.1; AE2 19 is optional, as before.
+- Items carry data components instead of NBT in 1.21, so "at least the pattern's NBT" became "at least the pattern's data": every component of the pattern stack must be on the stored stack with the same value, or with a value that holds at least the pattern's (custom data with extra keys, more enchantments). An undamaged pattern still asks for an undamaged piece, and the anvil's repair cost is ignored while it is at its default.
+- The real items travel inside the package's `minecraft:custom_data`, so worlds still load if the mod is removed.
+- The "use other items" flag is now kept per recipe for the whole world (PackagedAuto 1.21 compares recipes by value), so a package, a pattern and the Encoder slot of the same recipe always agree.
+
 ## 1.1.1
 
 - **Recipes that carry data over now work with AE2 crafting patterns.** Some crafting recipes copy data from an input onto the result, such as the upgrades installed in a machine. The result is then the pattern's output plus extra NBT, and the plan said *Missing* for an upgraded machine that was sitting in storage.

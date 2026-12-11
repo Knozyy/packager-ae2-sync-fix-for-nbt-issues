@@ -16,13 +16,13 @@ import appeng.crafting.inv.ListCraftingInventory;
 import knozy.packagedexactinputs.util.ExactInputs;
 
 /**
- * A crafting job only counts a result whose NBT is exactly the pattern's output. A recipe that
+ * A crafting job only counts a result whose components are exactly the pattern's output. A recipe that
  * carries data over from its real inputs (Mekanism copies a machine's upgrades onto the factory
- * made from it) returns the expected item with extra NBT; AE2 stores it and the job waits forever.
+ * made from it) returns the expected item with extra data; AE2 stores it and the job waits forever.
  *
  * When such a stack comes back and the job is not waiting for it by its exact key, but is waiting
- * for the same item with no more NBT than it carries, move that wait over to the real key. AE2's
- * own insert then counts it, and the next pattern picks it up through the weak-NBT input rule. The
+ * for the same item with no more data than it carries, move that wait over to the real key. AE2's
+ * own insert then counts it, and the next pattern picks it up through the weak-components input rule. The
  * item itself is never changed.
  */
 @Mixin(value = CraftingCpuLogic.class, remap = false)
@@ -35,7 +35,7 @@ public abstract class CraftingCpuLogicMixin {
 	private void pei$countRicherOutput(AEKey what, long amount, Actionable type, CallbackInfoReturnable<Long> cir) {
 		// Simulations must not move anything: the real insert may never follow.
 		if(type != Actionable.MODULATE || amount <= 0 || job == null
-				|| !(what instanceof AEItemKey offered) || !offered.hasTag()) {
+				|| !(what instanceof AEItemKey offered) || !offered.hasComponents()) {
 			return;
 		}
 		ExecutingCraftingJobAccessor running = (ExecutingCraftingJobAccessor)(Object)job;
@@ -46,7 +46,7 @@ public abstract class CraftingCpuLogicMixin {
 		AEItemKey expected = null;
 		for(var entry : waitingFor.list) {
 			if(entry.getLongValue() > 0 && entry.getKey() instanceof AEItemKey key && key.getItem() == offered.getItem()
-					&& ExactInputs.hasPatternNbt(key.getTag(), offered.getTag())) {
+					&& ExactInputs.matches(key.getReadOnlyStack(), offered.getReadOnlyStack())) {
 				expected = key;
 				break;
 			}
