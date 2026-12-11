@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 (NeoForge 1.21.1)
+
+- **The Encoder's NBT button is gone.** Crafters now always get your real items with their data, which was the button's default (green). Recipes that had been switched to red get the real items as well.
+
 ## 1.1.1 (NeoForge 1.21.1)
 
 - **Port to Minecraft 1.21.1 (NeoForge), with every feature of 1.1.1 for 1.20.1.** Needs PackagedAuto 4.0.8 or newer and PackagedExCrafting for 1.21.1; AE2 19 is optional, as before.

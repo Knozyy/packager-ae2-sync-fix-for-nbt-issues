@@ -25,11 +25,10 @@ import thelm.packagedauto.integration.appeng.recipe.RecipeCraftingPatternDetails
 import knozy.packagedexactinputs.util.AEInputs;
 import knozy.packagedexactinputs.util.ExactInputs;
 import knozy.packagedexactinputs.util.PendingInputs;
-import knozy.packagedexactinputs.util.UseOtherItems;
 
 /**
  * The ME Packaging Provider works without physical packages and always gives machines the pattern's
- * inputs. With "use other items" on:
+ * inputs. Instead:
  * - packaging patterns queue the real items AE2 sent, for the package they stand for;
  * - direct patterns give the machine the real items AE2 sent;
  * - unpackaging patterns give the machine the real items queued for their packages.
@@ -51,10 +50,10 @@ public abstract class AEPackagingProviderMixin {
 		pei$stacks = null;
 		pei$polled = null;
 		pei$polledRecipe = null;
-		if(patternDetails instanceof DirectCraftingPatternDetails direct && UseOtherItems.get(direct.recipe)) {
+		if(patternDetails instanceof DirectCraftingPatternDetails direct && direct.recipe != null) {
 			pei$stacks = ExactInputs.align(direct.recipe.getInputs(), AEInputs.toStacks(inputHolder));
 		}
-		else if(patternDetails instanceof RecipeCraftingPatternDetails unpack && UseOtherItems.get(unpack.recipe)
+		else if(patternDetails instanceof RecipeCraftingPatternDetails unpack && unpack.recipe != null
 				&& unpack.recipe.getRecipeType().hasMachine()) {
 			List<List<ItemStack>> parts = PendingInputs.pollAll(unpack.recipe);
 			if(parts != null) {
@@ -82,7 +81,7 @@ public abstract class AEPackagingProviderMixin {
 		}
 		if(pushed && patternDetails instanceof PackageCraftingPatternDetails pkg) {
 			IPackagePattern pattern = pkg.pattern;
-			if(UseOtherItems.get(pattern.getRecipeInfo())) {
+			if(pattern.getRecipeInfo() != null) {
 				PendingInputs.push(pattern.getRecipeInfo(), pattern.getIndex(),
 						ExactInputs.align(pattern.getInputs(), AEInputs.toStacks(inputHolder)));
 			}

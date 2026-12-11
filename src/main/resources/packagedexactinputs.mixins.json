@@ -12,8 +12,6 @@
 		"EnderFluxCrafterMixin",
 		"CombinationCrafterMixin",
 		"MiscHelperMixin",
-		"EncoderPatternItemHandlerMixin",
-		"EncoderBlockEntityMixin",
 		"ExpandedCrafterMixin",
 		"PackagerIngredientMixin",
 		"appeng.SimpleInputMixin",
@@ -31,8 +29,5 @@
 	],
 	"injectors": {
 		"defaultRequire": 1
-	},
-	"client": [
-		"EncoderScreenMixin"
-	]
+	}
 }

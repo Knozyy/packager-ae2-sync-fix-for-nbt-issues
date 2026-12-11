@@ -35,10 +35,16 @@ public class ExactInputs {
 	/** Key inside the package's minecraft:custom_data holding the real consumed items. */
 	public static final String TAG = "ActualInputs";
 
+	/**
+	 * Set while a Packager matches its slots against a pattern, so data-carrying pattern inputs
+	 * accept items with extra data (see #matches).
+	 */
+	public static final ThreadLocal<Boolean> LENIENT = ThreadLocal.withInitial(()->false);
+
 	private ExactInputs() {}
 
 	/**
-	 * Loose match used when "use other items" is on: same item, and every piece of data the pattern
+	 * Loose match used while a Packager matches its slots: same item, and every piece of data the pattern
 	 * stack has must also be on the offered stack (extra data such as a jetpack's Hover flag is fine).
 	 */
 	public static boolean matches(ItemStack required, ItemStack offered) {

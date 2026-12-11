@@ -15,11 +15,10 @@ import thelm.packagedauto.api.IPackagePattern;
 import thelm.packagedauto.integration.appeng.blockentity.AEPackagerBlockEntity;
 import knozy.packagedexactinputs.util.AEInputs;
 import knozy.packagedexactinputs.util.ExactInputs;
-import knozy.packagedexactinputs.util.UseOtherItems;
 
 /**
  * The ME Packager fills its slots with copies of the pattern's inputs and drops what AE2 actually
- * sent. With "use other items" on, fill them with the real items instead (also for its extensions).
+ * sent. Fill them with the real items instead (also for its extensions).
  */
 @Mixin(value = AEPackagerBlockEntity.class, remap = false)
 public abstract class AEPackagerMixin {
@@ -29,7 +28,7 @@ public abstract class AEPackagerMixin {
 	private List<ItemStack> pei$realInputs(IPackagePattern pattern, Operation<List<ItemStack>> original,
 			@Local(argsOnly = true) KeyCounter[] inputHolder) {
 		List<ItemStack> inputs = original.call(pattern);
-		if(UseOtherItems.get(pattern.getRecipeInfo())) {
+		if(pattern.getRecipeInfo() != null) {
 			return ExactInputs.align(inputs, AEInputs.toStacks(inputHolder));
 		}
 		return inputs;

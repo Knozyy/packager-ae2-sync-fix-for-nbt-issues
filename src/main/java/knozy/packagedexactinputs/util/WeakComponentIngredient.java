@@ -12,7 +12,7 @@ import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 
 /**
- * The Packager's slot matcher while "use other items" is on: same item and ExactInputs#matches.
+ * The Packager's slot matcher while it matches its slots: same item and ExactInputs#matches.
  * Only built at runtime while a Packager compares its slots against a pattern; the codecs exist
  * because every NeoForge custom ingredient needs a registered type.
  */
