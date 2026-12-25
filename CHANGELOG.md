@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3
+
+- **Fixed server lag while a big PackagedAuto craft runs.** AE2 asks each pattern input about every stored variant of its item on every dispatch, and the mod ran the full NBT and recipe check each time, even while the craft was only waiting for a machine. Each answer is now remembered for 100 ticks, so a `/reload` is still picked up.
+
 ## 1.2.2
 
 - **New option: `ae2OwnPatterns`** in `config/packagedexactinputs.properties`, created on first start. Set it to `false` and restart to leave AE2's own processing, crafting and smithing patterns exact; the weak-NBT rule then only applies to PackagedAuto patterns. The default, `true`, keeps the current behaviour.
